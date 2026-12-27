@@ -21,4 +21,4 @@ jobs:
             docker build -t my-cicd-app .
             docker stop my-cicd-app || true
             docker rm my-cicd-app || true
-            docker run -d --name my-cicd-app -p 3000:80 my-cicd-app
+            docker run -d --name my-cicd-app -p 8080:80 my-cicd-app
