@@ -1,4 +1,4 @@
-name: CI/CD to EC2 with Docker Hub
+name: CI/CD Deploy to EC2
 
 on:
   push:
@@ -9,28 +9,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Login to Docker Hub
-      uses: docker/login-action@v3
-      with:
-        username: ${{ secrets.DOCKERUSERNAME }}
-        password: ${{ secrets.DOCKERHUBPASSWORD }}
-
-    - name: Build and push Docker image
-      run: |
-        docker build -t ${{ secrets.DOCKERUSERNAME }}/my-cicd-app:latest .
-        docker push ${{ secrets.DOCKERUSERNAME }}/my-cicd-app:latest
-
-    - name: Deploy on EC2 via SSH
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: ${{ secrets.EC2_HOST }}
-        username: ${{ secrets.EC2_USER }}
-        key: ${{ secrets.EC2_SSH_KEY }}
-        script: |
-          docker pull ${{ secrets.DOCKERUSERNAME }}/my-cicd-app:latest
-          docker stop my-cicd-app || true
-          docker rm my-cicd-app || true
-          docker run -d --name my-cicd-app -p 80:3000 ${{ secrets.DOCKERUSERNAME }}/my-cicd-app:latest
+      - name: Deploy to EC2 via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /home/ubuntu/YOUR_REPO_FOLDER
+            git pull origin main
+            docker build -t my-cicd-app .
+            docker stop my-cicd-app || true
+            docker rm my-cicd-app || true
+            docker run -d --name my-cicd-app -p 80:3000 my-cicd-app
