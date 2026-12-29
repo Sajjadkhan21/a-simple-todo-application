@@ -3,42 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>To-do-App</title>
+<title>My Todo List</title>
 <style>
   :root {
-    --bg: #eef2f1;
+    --primary: #5b3df5;
+    --primary-dark: #4229c9;
+    --primary-light: #ede9ff;
+    --bg: #f6f5fb;
     --surface: #ffffff;
-    --text: #1d2b2a;
-    --muted: #6b7f7d;
-    --line: #d5dedd;
-    --accent: #1f7a6d;
-    --accent-text: #ffffff;
-    --danger: #b3412f;
+    --text: #1d1b2b;
+    --muted: #7b7890;
+    --line: #e5e2f2;
+    --danger: #e55353;
+    --green: #22c55e;
+    --orange: #ff9f1c;
+    --blue: #3b82f6;
+    --pink: #ec4899;
+    --shadow: 0 10px 30px rgba(91, 61, 245, 0.12);
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #121a19;
-      --surface: #1b2625;
-      --text: #e6efee;
-      --muted: #8da3a1;
-      --line: #2d3b3a;
-      --accent: #4cc2b0;
-      --accent-text: #0e1b19;
-      --danger: #e5826f;
+      --bg: #12101c;
+      --surface: #1b182b;
+      --text: #f1effc;
+      --muted: #9a96b8;
+      --line: #2e2947;
+      --primary-light: #2a214f;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
   }
   :root[data-theme="dark"] {
-    --bg: #121a19;
-    --surface: #1b2625;
-    --text: #e6efee;
-    --muted: #8da3a1;
-    --line: #2d3b3a;
-    --accent: #4cc2b0;
-    --accent-text: #0e1b19;
-    --danger: #e5826f;
+    --bg: #12101c;
+    --surface: #1b182b;
+    --text: #f1effc;
+    --muted: #9a96b8;
+    --line: #2e2947;
+    --primary-light: #2a214f;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   }
   * { box-sizing: border-box; }
   body {
@@ -49,128 +53,429 @@
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    padding: 48px 16px;
+    padding: 24px 16px 80px;
   }
   .app {
     width: 100%;
-    max-width: 480px;
+    max-width: 520px;
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 24px;
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
     align-self: flex-start;
+    border: 1px solid var(--line);
   }
-  h1 { margin: 0 0 4px; font-size: 1.6rem; }
-  .count { margin: 0 0 20px; color: var(--muted); font-size: .9rem; }
-  .add { display: flex; gap: 8px; margin-bottom: 20px; }
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    padding: 24px 22px 28px;
+    position: relative;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .date-badge {
+    font-size: 0.8rem;
+    opacity: 0.85;
+    letter-spacing: 0.3px;
+  }
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: 1.65rem;
+    font-weight: 700;
+  }
+  .count {
+    margin: 0;
+    font-size: 0.88rem;
+    opacity: 0.9;
+  }
+  .progress-wrap {
+    margin-top: 16px;
+    background: rgba(255, 255, 255, 0.22);
+    height: 8px;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #ffffff;
+    border-radius: 99px;
+    transition: width 0.3s ease;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.18);
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+  }
+
+  /* Main content */
+  .content {
+    padding: 18px 18px 22px;
+    background: var(--bg);
+    flex: 1;
+  }
+  /* Add bar */
+  .add {
+    display: flex;
+    gap: 8px;
+    background: var(--surface);
+    padding: 8px;
+    border-radius: 18px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
   .add input {
     flex: 1;
     min-width: 0;
     padding: 10px 12px;
     font: inherit;
     color: var(--text);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-  }
-  button {
-    font: inherit;
-    cursor: pointer;
-    border-radius: 8px;
-    border: 1px solid transparent;
+    background: transparent;
+    border: none;
+    outline: none;
   }
   .add button {
-    padding: 10px 16px;
-    background: var(--accent);
-    color: var(--accent-text);
+    padding: 10px 18px;
+    background: var(--primary);
+    color: #fff;
     font-weight: 600;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s ease, background 0.2s;
   }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .filters { display: flex; gap: 6px; margin-bottom: 12px; }
+  .add button:hover { background: var(--primary-dark); }
+  .add button:active { transform: scale(0.97); }
+
+  /* Category / Filter pills */
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 4px;
+    background: var(--surface);
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    width: fit-content;
+  }
   .filters button {
-    padding: 6px 12px;
+    padding: 7px 16px;
     background: none;
     color: var(--muted);
-    border-color: var(--line);
-    font-size: .85rem;
+    border: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s;
   }
   .filters button[aria-pressed="true"] {
-    background: var(--accent);
-    color: var(--accent-text);
-    border-color: var(--accent);
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(91, 61, 245, 0.3);
   }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li {
+
+  /* Task Cards */
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  li.task-card {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
+    gap: 12px;
+    padding: 13px 14px;
+    background: var(--primary-light);
+    border-radius: 18px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s, background 0.2s;
+    position: relative;
   }
-  li input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
-  li span { flex: 1; word-break: break-word; }
-  li.done span { text-decoration: line-through; color: var(--muted); }
+  li.task-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(91, 61, 245, 0.12);
+  }
+  li.task-card.done {
+    background: var(--surface);
+    opacity: 0.75;
+  }
+  /* Category bubble */
+  .cat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .cat-0 { background: linear-gradient(135deg, #22c55e, #16a34a); }
+  .cat-1 { background: linear-gradient(135deg, #f97316, #ea580c); }
+  .cat-2 { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+  .cat-3 { background: linear-gradient(135deg, #ec4899, #db2777); }
+  .cat-4 { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+
+  .task-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .task-text {
+    font-weight: 600;
+    font-size: 0.95rem;
+    word-break: break-word;
+  }
+  li.done .task-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .task-meta {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* Checkbox */
+  li input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  /* Delete button */
   li .del {
-    background: none;
+    background: transparent;
     color: var(--muted);
-    padding: 4px 8px;
+    border: none;
+    padding: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: color 0.2s, background 0.2s;
   }
-  li .del:hover { color: var(--danger); }
-  .empty { color: var(--muted); padding: 16px 0 4px; border-top: 1px solid var(--line); }
-  .clear {
+  li .del:hover {
+    color: var(--danger);
+    background: rgba(229, 83, 83, 0.1);
+  }
+
+  /* Empty State */
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 28px 12px;
+    background: var(--surface);
+    border-radius: 18px;
+    border: 1px dashed var(--line);
+    font-size: 0.92rem;
+  }
+
+  /* Footer / Clear */
+  .footer-actions {
     margin-top: 16px;
-    background: none;
-    color: var(--muted);
-    border-color: var(--line);
-    padding: 6px 12px;
-    font-size: .85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
+  .clear {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .clear:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  /* Detail Modal (Slide-up like 3rd reference) */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 13, 28, 0.55);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border-radius: 24px 24px 16px 16px;
+    padding: 22px;
+    color: var(--text);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 10px;
+    font-size: 1.1rem;
+  }
+  .modal h3 { text-align: center; margin: 0 0 4px; font-size: 1.1rem; }
+  .modal p { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; }
+  .modal-note {
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .modal button.close-modal {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
   .credit {
-    margin: 24px 0 0;
-    padding-top: 16px;
+    margin: 18px 0 0;
+    padding-top: 14px;
     border-top: 1px solid var(--line);
     text-align: center;
     color: var(--muted);
-    font-size: .85rem;
+    font-size: 0.8rem;
   }
 </style>
 </head>
 <body>
   <main class="app">
-    <h1>To-do-App</h1>
-    <p class="count" id="count"></p>
+    <header class="header">
+      <div class="header-top">
+        <span class="date-badge" id="dateLabel"></span>
+        <div class="header-actions">
+          <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
+        </div>
+      </div>
+      <h1>My Todo List</h1>
+      <p class="count" id="count">0 tasks left</p>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </header>
 
-    <div class="add">
-      <input id="input" type="text" placeholder="Add a task" aria-label="New task" autocomplete="off">
-      <button id="addBtn">Add task</button>
-    </div>
+    <section class="content">
+      <div class="add">
+        <input id="input" type="text" placeholder="Add a new task..." aria-label="New task" autocomplete="off">
+        <button id="addBtn">+ Add</button>
+      </div>
 
-    <div class="filters" role="group" aria-label="Filter tasks">
-      <button data-filter="all" aria-pressed="true">All</button>
-      <button data-filter="active" aria-pressed="false">Active</button>
-      <button data-filter="done" aria-pressed="false">Done</button>
-    </div>
+      <div class="filters" role="group" aria-label="Filter tasks">
+        <button data-filter="all" aria-pressed="true">All</button>
+        <button data-filter="active" aria-pressed="false">Active</button>
+        <button data-filter="done" aria-pressed="false">Done</button>
+      </div>
 
-    <ul id="list"></ul>
-    <button class="clear" id="clearBtn">Clear completed</button>
-    <p class="credit">Created by Sajjad Ullah</p>
+      <ul id="list"></ul>
+
+      <div class="footer-actions">
+        <button class="clear" id="clearBtn">Clear completed</button>
+      </div>
+
+      <p class="credit">Created by Sajjad Ullah</p>
+    </section>
   </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-badge">📝</div>
+      <h3 id="modalTitle">Task Title</h3>
+      <p id="modalStatus">Active task</p>
+      <div class="modal-note" id="modalNote">
+        Click the checkbox in the list to mark this task as completed.
+      </div>
+      <button class="close-modal" id="closeModalBtn">Close</button>
+    </div>
+  </div>
 
 <script>
   var tasks = [];
   var filter = "all";
   var nextId = 1;
+  var icons = ["📌", "🛒", "🎬", "🥗", "🧹", "💼", "📚", "🏋️"];
+  var catClasses = ["cat-0", "cat-1", "cat-2", "cat-3", "cat-4"];
 
   var input = document.getElementById("input");
   var list = document.getElementById("list");
   var count = document.getElementById("count");
+  var progressBar = document.getElementById("progressBar");
+
+  // Set today's date in header
+  var dateLabel = document.getElementById("dateLabel");
+  var now = new Date();
+  dateLabel.textContent = now.toLocaleDateString("en-US", {
+    month: "short", day: "numeric", year: "numeric"
+  });
 
   function addTask() {
     var text = input.value.trim();
     if (!text) return;
-    tasks.push({ id: nextId++, text: text, done: false });
+    tasks.push({
+      id: nextId++,
+      text: text,
+      done: false,
+      icon: icons[Math.floor(Math.random() * icons.length)],
+      cat: catClasses[Math.floor(Math.random() * catClasses.length)]
+    });
     input.value = "";
     render();
+  }
+
+  function openModal(task) {
+    document.getElementById("modalTitle").textContent = task.text;
+    document.getElementById("modalStatus").textContent = task.done
+      ? "Completed ✅"
+      : "Active task ⏳";
+    document.getElementById("modalNote").textContent = task.done
+      ? "Great job! This task is marked as done."
+      : "Tip: Mark this task as done when finished.";
+    document.getElementById("modalOverlay").classList.add("open");
   }
 
   function render() {
@@ -182,41 +487,81 @@
     if (!shown.length) {
       var empty = document.createElement("li");
       empty.className = "empty";
-      empty.textContent = tasks.length ? "Nothing here." : "No tasks yet. Add one above.";
+      empty.textContent = tasks.length
+        ? "Nothing here for this filter."
+        : "No tasks yet. Add one above!";
       list.appendChild(empty);
     }
 
     shown.forEach(function (t) {
       var li = document.createElement("li");
-      if (t.done) li.className = "done";
+      li.className = "task-card" + (t.done ? " done" : "");
 
+      // Category icon bubble
+      var cat = document.createElement("div");
+      cat.className = "cat-icon " + t.cat;
+      cat.textContent = t.icon;
+
+      // Task text + meta
+      var info = document.createElement("div");
+      info.className = "task-info";
+
+      var span = document.createElement("span");
+      span.className = "task-text";
+      span.textContent = t.text;
+
+      var meta = document.createElement("span");
+      meta.className = "task-meta";
+      meta.textContent = t.done ? "Completed" : "Pending";
+
+      info.append(span, meta);
+
+      // Checkbox
       var cb = document.createElement("input");
       cb.type = "checkbox";
       cb.checked = t.done;
       cb.setAttribute("aria-label", "Mark done: " + t.text);
-      cb.onchange = function () { t.done = cb.checked; render(); };
+      cb.onclick = function (e) {
+        e.stopPropagation();
+      };
+      cb.onchange = function () {
+        t.done = cb.checked;
+        render();
+      };
 
-      var span = document.createElement("span");
-      span.textContent = t.text;
-
+      // Delete button
       var del = document.createElement("button");
       del.className = "del";
       del.textContent = "Delete";
-      del.onclick = function () {
+      del.onclick = function (e) {
+        e.stopPropagation();
         tasks = tasks.filter(function (x) { return x.id !== t.id; });
         render();
       };
 
-      li.append(cb, span, del);
+      li.onclick = function () { openModal(t); };
+
+      li.append(cat, info, cb, del);
       list.appendChild(li);
     });
 
     var left = tasks.filter(function (t) { return !t.done; }).length;
     count.textContent = left + (left === 1 ? " task left" : " tasks left");
+
+    // Update progress bar
+    if (tasks.length > 0) {
+      var doneCount = tasks.filter(function (t) { return t.done; }).length;
+      var pct = Math.round((doneCount / tasks.length) * 100);
+      progressBar.style.width = pct + "%";
+    } else {
+      progressBar.style.width = "0%";
+    }
   }
 
   document.getElementById("addBtn").onclick = addTask;
-  input.addEventListener("keydown", function (e) { if (e.key === "Enter") addTask(); });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") addTask();
+  });
   document.getElementById("clearBtn").onclick = function () {
     tasks = tasks.filter(function (t) { return !t.done; });
     render();
@@ -230,6 +575,26 @@
       render();
     };
   });
+
+  // Modal close
+  document.getElementById("closeModalBtn").onclick = function () {
+    document.getElementById("modalOverlay").classList.remove("open");
+  };
+  document.getElementById("modalOverlay").onclick = function (e) {
+    if (e.target.id === "modalOverlay") {
+      document.getElementById("modalOverlay").classList.remove("open");
+    }
+  };
+
+  // Theme toggle
+  document.getElementById("themeToggle").onclick = function () {
+    var root = document.documentElement;
+    if (root.getAttribute("data-theme") === "dark") {
+      root.removeAttribute("data-theme");
+    } else {
+      root.setAttribute("data-theme", "dark");
+    }
+  };
 
   render();
 </script>
