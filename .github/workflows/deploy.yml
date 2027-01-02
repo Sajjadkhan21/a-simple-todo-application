@@ -9,7 +9,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Job 1: Scan the code with SonarQube.
+  # The job fails if the quality gate fails.
+  sonarqube:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # full Git history for better analysis
+
+      - name: Official SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          args: -Dsonar.qualitygate.wait=true   # wait for pass or fail
+
+  # Job 2: Build the Docker image and push it to Docker Hub.
   build-and-push:
+    needs: sonarqube   # runs only if the scan passes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -25,6 +44,7 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/todo-app:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/todo-app:${{ github.sha }}
 
+  # Job 3: Deploy the new image to the K3s cluster.
   deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
