@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: todo-app
 spec:
-  replicas: 6
   selector:
     matchLabels:
       app: todo-app
@@ -71,3 +70,22 @@ spec:
                 name: todo-app
                 port:
                   number: 80
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: todo-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: todo-app
+  minReplicas: 3
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
